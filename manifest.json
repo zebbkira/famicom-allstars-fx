@@ -1,0 +1,10 @@
+{
+  "id": "famicom-allstars-fx",
+  "name": "Famicom All-Stars FX",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Classic 1980s Famicom 9999-in-1 animations for everyday Markdown: Mario typing runner, Adventure Island combo skateboard, Pac-Man delete chomper, Salamander laser selection, ?-brick coins, Mario flagpole reading progress, RPG notices, Battle City STAGE curtain, Bomberman delete, Duck Hunt search miss, and Konami 30-lives code.",
+  "author": "leming",
+  "authorUrl": "https://github.com/zebbkira",
+  "isDesktopOnly": false
+}
