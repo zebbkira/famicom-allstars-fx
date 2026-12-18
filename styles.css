@@ -362,7 +362,7 @@
   color: #fcfcfc;
   letter-spacing: 10px;
   text-shadow: 3px 3px 0 #9c222b;
-  animation: fc-blink 0.9s steps(2) infinite;
+  animation: fc-pause-pulse 1.1s steps(2) infinite;
 }
 
 .fc-pause-sub {
@@ -448,4 +448,9 @@
 @keyframes fc-blink {
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0; }
+}
+
+@keyframes fc-pause-pulse {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.45; }
 }

@@ -284,6 +284,7 @@ export class PauseOverlay {
   private wrap: HTMLDivElement;
   private getSettings: () => FamicomFxSettings;
   private sfx: ChiptuneSynth;
+  private blurTimer = 0;
   private boundBlur: () => void;
   private boundFocus: () => void;
 
@@ -301,9 +302,24 @@ export class PauseOverlay {
 
     this.boundBlur = () => {
       if (!this.getSettings().enablePauseOnBlur) return;
-      this.show();
+      if (this.blurTimer) window.clearTimeout(this.blurTimer);
+      // Delay briefly so document.activeElement settles; ignore focus moving into
+      // embedded <webview> / <iframe> (e.g., Obsidian Web Viewer or HTML previews)
+      this.blurTimer = window.setTimeout(() => {
+        this.blurTimer = 0;
+        if (!this.getSettings().enablePauseOnBlur) return;
+        if (document.hasFocus()) return;
+        if (this.isFocusInsideEmbeddedFrame()) return;
+        this.show();
+      }, 80);
     };
-    this.boundFocus = () => this.hide();
+    this.boundFocus = () => {
+      if (this.blurTimer) {
+        window.clearTimeout(this.blurTimer);
+        this.blurTimer = 0;
+      }
+      this.hide();
+    };
 
     window.addEventListener('blur', this.boundBlur);
     window.addEventListener('focus', this.boundFocus);
@@ -319,9 +335,31 @@ export class PauseOverlay {
   }
 
   public destroy(): void {
+    if (this.blurTimer) {
+      window.clearTimeout(this.blurTimer);
+      this.blurTimer = 0;
+    }
     window.removeEventListener('blur', this.boundBlur);
     window.removeEventListener('focus', this.boundFocus);
     this.wrap.remove();
+  }
+
+  private isFocusInsideEmbeddedFrame(): boolean {
+    const active = document.activeElement;
+    if (active) {
+      const tag = active.tagName.toUpperCase();
+      if (tag === 'WEBVIEW' || tag === 'IFRAME' || tag === 'OBJECT' || tag === 'EMBED') {
+        return true;
+      }
+      if (active.closest('webview, iframe, .webview-container')) {
+        return true;
+      }
+    }
+    // Also guard when the pointer is hovering directly over an embedded webpage/HTML pane
+    if (document.querySelector('webview:hover, iframe:hover')) {
+      return true;
+    }
+    return false;
   }
 }
 

@@ -5,7 +5,7 @@
 [English](./README.md) | **简体中文**
 
 [![Obsidian Plugin](https://img.shields.io/badge/Obsidian-动效插件-7c3aed?style=for-the-badge&logo=obsidian&logoColor=white)](https://obsidian.md)
-[![Version](https://img.shields.io/badge/Version-1.0.0-9c222b?style=for-the-badge)](https://github.com/zebbkira/famicom-allstars-fx/releases)
+[![Version](https://img.shields.io/badge/Version-1.0.1-9c222b?style=for-the-badge)](https://github.com/zebbkira/famicom-allstars-fx/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-b89342?style=for-the-badge)](./LICENSE)
 
 *把 80、90 后最熟悉的红白机经典瞬间直接绑进每天都在用的 Markdown 操作：45° 四阶进化勇者剑光标、吃豆人删字、沙罗曼蛇战机激光划词、? 砖顶金币 + 1UP、马力欧拉旗杆读进度、勇者斗恶龙 RPG 提示框、坦克大战 STAGE 灰幕、炸弹人删除、打鸭子嘲讽猎犬与魂斗罗 30 条命秘籍！*
