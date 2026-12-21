@@ -175,6 +175,8 @@ export default class FamicomAllStarsPlugin extends Plugin {
       class {
         private view: EditorView;
         private rafSync = 0;
+        private pendingAction: 'none' | 'type' | 'enter' | 'delete' = 'none';
+        private pendingDeletedLen = 0;
         private boundScroll: () => void;
 
         constructor(view: EditorView) {
@@ -186,12 +188,17 @@ export default class FamicomAllStarsPlugin extends Plugin {
         }
 
         update(update: ViewUpdate): void {
-          if (update.focusChanged && !update.view.hasFocus) {
+          const hasFocus =
+            update.view.hasFocus || update.view.dom.contains(document.activeElement);
+
+          if (update.focusChanged && !hasFocus) {
+            this.pendingAction = 'none';
+            this.pendingDeletedLen = 0;
             fxStage.clearCaret();
             selectionLaser.clear('editor');
             return;
           }
-          if (!update.view.hasFocus) return;
+          if (!hasFocus) return;
 
           let action: 'none' | 'type' | 'enter' | 'delete' = 'none';
           let deletedLen = 0;
@@ -200,34 +207,81 @@ export default class FamicomAllStarsPlugin extends Plugin {
             const isDelete = update.transactions.some((tr) => tr.isUserEvent('delete'));
             const isInput = update.transactions.some((tr) => tr.isUserEvent('input'));
 
+            let insertedLen = 0;
             let insertedNewline = false;
             update.changes.iterChanges((fromA, toA, _fromB, _toB, inserted) => {
               if (toA > fromA) deletedLen += toA - fromA;
+              insertedLen += inserted.length;
               if (inserted.lines > 1) insertedNewline = true;
             });
 
-            if (isDelete || (deletedLen > 0 && !isInput)) {
+            if (isDelete || (deletedLen > 0 && insertedLen === 0 && !isInput)) {
               action = 'delete';
             } else if (insertedNewline) {
               action = 'enter';
-            } else if (isInput || update.docChanged) {
+            } else if (isInput || insertedLen > 0) {
               action = 'type';
             }
           }
 
+          // Accumulate pending action so trailing geometryChanged/selectionSet updates
+          // (from image embeds, Tasks widgets, highlights, etc.) NEVER wipe out a typing event!
+          if (action !== 'none') {
+            if (action === 'enter' || this.pendingAction === 'none') {
+              this.pendingAction = action;
+            } else if (action === 'delete' && this.pendingAction !== 'enter') {
+              this.pendingAction = 'delete';
+            } else if (action === 'type' && this.pendingAction === 'delete') {
+              this.pendingAction = 'type';
+            }
+            this.pendingDeletedLen += deletedLen;
+          }
+
           if (action !== 'none' || update.selectionSet || update.geometryChanged) {
-            if (this.rafSync) window.cancelAnimationFrame(this.rafSync);
-            this.rafSync = window.requestAnimationFrame(() => {
-              this.rafSync = 0;
-              this.syncState(action, deletedLen);
-            });
+            if (!this.rafSync) {
+              this.rafSync = window.requestAnimationFrame(() => {
+                this.rafSync = 0;
+                const act = this.pendingAction;
+                const del = this.pendingDeletedLen;
+                this.pendingAction = 'none';
+                this.pendingDeletedLen = 0;
+                this.syncState(act, del);
+              });
+            }
           }
         }
 
+        private resolveCaretCoords(head: number): { left: number; top: number; bottom: number } | null {
+          const direct =
+            this.view.coordsAtPos(head, -1) ??
+            this.view.coordsAtPos(head, 1) ??
+            this.view.coordsAtPos(head);
+          if (direct && (direct.bottom > 0 || direct.top > 0)) {
+            return direct;
+          }
+          // Fallback to DOM Selection rect (handles widget / image-embed / IME boundaries)
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount > 0) {
+            const range = sel.getRangeAt(0).cloneRange();
+            range.collapse(false);
+            const rects = range.getClientRects();
+            if (rects.length > 0) {
+              const r = rects[rects.length - 1];
+              if (r.height > 0) return { left: r.left, top: r.top, bottom: r.bottom };
+            }
+            const br = range.getBoundingClientRect();
+            if (br.height > 0) return { left: br.left, top: br.top, bottom: br.bottom };
+          }
+          return null;
+        }
+
         private syncState(action: 'none' | 'type' | 'enter' | 'delete', deletedLen: number): void {
-          if (!this.view.hasFocus) return;
+          const hasFocus =
+            this.view.hasFocus || this.view.dom.contains(document.activeElement);
+          if (!hasFocus) return;
+
           const sel = this.view.state.selection.main;
-          const coords = this.view.coordsAtPos(sel.head);
+          const coords = this.resolveCaretCoords(sel.head);
           if (!coords) {
             fxStage.clearCaret();
             selectionLaser.clear('editor');
@@ -236,10 +290,10 @@ export default class FamicomAllStarsPlugin extends Plugin {
 
           const scrollerRect = this.view.scrollDOM.getBoundingClientRect();
           const inside =
-            coords.bottom >= scrollerRect.top - 4 &&
-            coords.top <= scrollerRect.bottom + 4 &&
-            coords.left >= scrollerRect.left - 8 &&
-            coords.left <= scrollerRect.right + 8;
+            coords.bottom >= scrollerRect.top - 12 &&
+            coords.top <= scrollerRect.bottom + 12 &&
+            coords.left >= scrollerRect.left - 24 &&
+            coords.left <= scrollerRect.right + 24;
 
           if (!inside) {
             fxStage.clearCaret();

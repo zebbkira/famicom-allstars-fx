@@ -5,7 +5,7 @@
 **English** | [简体中文](./README.zh-CN.md)
 
 [![Obsidian Plugin](https://img.shields.io/badge/Obsidian-Plugin-7c3aed?style=for-the-badge&logo=obsidian&logoColor=white)](https://obsidian.md)
-[![Version](https://img.shields.io/badge/Version-1.0.1-9c222b?style=for-the-badge)](https://github.com/zebbkira/famicom-allstars-fx/releases)
+[![Version](https://img.shields.io/badge/Version-1.0.2-9c222b?style=for-the-badge)](https://github.com/zebbkira/famicom-allstars-fx/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-b89342?style=for-the-badge)](./LICENSE)
 
 *Classic 1980s Famicom moments wired directly into everyday Markdown actions — 45° 4-tier evolving Hero Sword caret, Pac-Man Backspace chomper, Salamander Vic Viper laser selection, ?-brick coins & 1UP, Mario flagpole reading progress, Dragon Quest RPG notices, Battle City STAGE curtain, Bomberman delete, Duck Hunt search miss, and the Konami 30-Lives secret.*
